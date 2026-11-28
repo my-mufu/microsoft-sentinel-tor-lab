@@ -130,9 +130,9 @@ Both records relate to Incident ID 7 and the same simulated Tor sign-in event. T
 
 | Evidence | Repository location |
 |---|---|
-| Incident screenshot | `evidence/screenshots/incident.png` |
-| Analytics rule demonstration | `evidence/recordings/sentinel-rule.mp4` |
-| Exported incident report | `evidence/reports/incident-report.pdf` |
+| Incident screenshot | `microsoft-sentinel-tor-lab/assets/incident.png` |
+| Analytics rule demonstration | `microsoft-sentinel-tor-lab/assets/sentinel-rule.mp4` |
+| Exported incident report | `microsoft-sentinel-tor-lab/assets/incident-report.pdf` |
 
 ## Repository
 
