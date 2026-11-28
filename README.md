@@ -56,7 +56,7 @@ The following recording demonstrates the original KQL query and the analytics ru
 
 **Video evidence:**
 
-[Watch the Sentinel analytics rule demonstration](evidence/recordings/sentinel-rule.mp4)
+[Watch the Sentinel analytics rule demonstration](sentinel-rule.mp4)
 
 ## Original Detection Logic
 
