@@ -92,9 +92,8 @@ The exported Microsoft Sentinel incident report recorded:
 
 The screenshot below shows the earlier recorded state of Incident ID 7, displaying 67 alerts.
 
-![Microsoft Sentinel incident overview showing 67 alerts](evidence/screenshots/incident.png)
+![Microsoft Sentinel incident overview showing 67 alerts](assets/incident.png)
 
-*Evidence: `evidence/screenshots/incident.png`*
 
 ### Exported Incident Report — 150 Alerts
 
