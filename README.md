@@ -1,79 +1,143 @@
-> **Hands-on Microsoft Sentinel SOC lab featuring KQL based detections, Tor exit node threat intelligence, MITRE ATT&CK mapping, and full incident lifecycle handling in Azure.**
+# Microsoft Sentinel SOC Lab: Simulated Tor-Based Sign-in Detection
 
-# Microsoft Sentinel SOC Lab: Simulated Tor-Based Threat Detection
+## Project Overview
 
-This project showcases a **practical SOC analyst workflow** using **Microsoft Sentinel** to detect and investigate suspicious sign in activity originating from known Tor exit nodes. The lab focuses on **detection engineering, alert fidelity, and incident handling**, all executed in a controlled Azure environment using verified threat intelligence.
+A self-directed Security Operations Centre (SOC) lab using Microsoft Sentinel and Kusto Query Language (KQL) to test detection of simulated sign-in activity associated with a known Tor exit-node IP address.
 
-Rather than relying on noisy or unsafe traffic generation, the detection logic was validated using **synthetic telemetry modeled on real-world indicators** a common approach in production SOCs when live attacker simulation isn’t feasible.
+The exercise focused on scheduled analytics rules, synthetic security telemetry, entity mapping, alert generation and incident documentation.
 
-> **Scope clarification**  
-> No live Tor traffic, browsers, or third party tools were used. All events were simulated, but the indicators themselves were sourced from the official [Tor Project public exit node list](https://check.torproject.org/torbulkexitlist).
+**Important scope clarification:** This was a controlled simulation. No real user authentication, live Tor traffic or external attacker activity was generated.
 
----
+## Objectives
 
-## SOC-Relevant Outcomes
+- Configure a scheduled Microsoft Sentinel analytics rule.
+- Write and test a KQL query using synthetic sign-in telemetry.
+- Examine detection of a known Tor exit-node IP address.
+- Configure Account and IP entity mapping.
+- Examine generated alerts and the resulting incident.
+- Export and document incident evidence.
 
-This lab demonstrates how I showed hands on experience with:
+## Technologies and Tools
 
-- Deploying **Microsoft Sentinel** via ARM templates  
-- Designing a **custom analytics rule** to detect Tor based access attempts  
-- Applying accurate **entity mapping** (`Account` and `IP`) to enable investigation and correlation  
-- Generating, triaging, and closing a **High-severity incident** end to end  
-- Documenting findings in a **clear, analyst-ready incident report**  
+- Microsoft Sentinel
+- Microsoft Azure
+- Kusto Query Language (KQL)
+- Tor Project public exit-node list
+- MITRE ATT&CK (for contextual analysis, where applicable)
 
-Aligned with **MITRE ATT&CK** techniques for threat context and analyst reporting:
+## Detection Methodology
 
-- [T1090.003: Proxy – Multi-hop Proxy](https://attack.mitre.org/techniques/T1090/003/)  
-- [T1530: Data from Cloud Storage](https://attack.mitre.org/techniques/T1530)
+A synthetic sign-in event was created using KQL `datatable`.
 
----
+The test used the following indicator:
 
-## Evidence & Artifacts
+- **IP address:** `185.220.101.10`
+- **Indicator source:** Tor Project public exit-node list
+- **User:** `attacker@sentinel-lab.onmicrosoft.com`
+- **Simulation method:** Static synthetic event injection
+- **Network impact:** No actual authentication or external connection was performed.
 
-### 1. Analytics Rule Configuration
+The analytics rule was configured as follows:
 
-![Sentinel Analytics Rule](assets/sentinel-rule.mp4)
+| Configuration | Recorded setting |
+|---|---|
+| Rule type | Scheduled analytics |
+| Severity | High |
+| Execution frequency | Every 5 minutes |
+| Query period | Last 10 minutes |
+| Event grouping | Group all events into a single alert |
+| Alert grouping | Enabled |
+| Alert suppression | Not configured |
+| Incident creation | Enabled |
 
-*Custom KQL analytics rule using a known Tor exit IP, with explicit entity mapping for correlation.*
+## Analytics Rule Configuration Evidence
 
-### 2. High-Severity Incident Detection
+The following recording demonstrates the original KQL query and the analytics rule configuration used in the exercise.
 
-![Sentinel Incident](assets/incident.png)
+**Video evidence:**
 
-*Incident showing a suspicious sign in from a Tor exit node, correlated to a specific user account.*
+[Watch the Sentinel analytics rule demonstration](evidence/recordings/sentinel-rule.mp4)
 
-### 3. Incident Report (PDF)
+## Original Detection Logic
 
-📄 [View Full Incident Report (PDF)](assets/incident-report.pdf)
+The original query used a fixed synthetic event and mapped the user and IP fields for Sentinel entity recognition.
 
-*Exported directly from Microsoft Sentinel. Includes alert metadata, investigation steps, and evidence timeline.*
-
-> **Note:** PDF and video artifacts may not render directly in Github’s preview due to file size limitations, but are included in the repository.
-
----
-
-## Analyst Methodology
-
-### Threat Simulation Approach
-
-In real SOC environments, analysts often need to validate detections without introducing real attacker traffic, especially in cloud only or license limited environments. This lab mirrors that reality.
-
-- **Threat Indicator:** `185.220.101.10`  
-  - Sourced from the official [Tor Project bulk exit list](https://check.torproject.org/torbulkexitlist)  
-  - Verified as an active Tor exit node at the time of testing  
-- **Simulation Technique:** Static event injection using KQL `datatable`  
-- **Risk Profile:** Zero network impact; no authentication attempts or external connections  
-
-This approach shows how SOC teams safely test analytics rules before deploying them to production.
-
----
-
-## Detection Logic (KQL)
-
-```kql
+```kusto
 datatable(TimeGenerated: datetime, UserPrincipalName: string, IPAddress: string)
 [
-    datetime(2026-01-04T13:15:00Z), "attacker@sentinel-lab.onmicrosoft.com", "185.220.101.10"
+    datetime(2026-01-04T13:15:00Z),
+    "attacker@sentinel-lab.onmicrosoft.com",
+    "185.220.101.10"
 ]
-| extend FullName = UserPrincipalName, Address = IPAddress
+| extend AccountCustomEntity = UserPrincipalName,
+         IPEntity = IPAddress
+| where isnotempty(IPEntity)
+```
 
+**Technical limitation:** The query used a static event and did not filter records by `TimeGenerated`. Consequently, repeated scheduled executions could return the same synthetic event and generate repeated alerts. This is a potential explanation for the multiple alerts associated with the incident.
+
+## Observed Results
+
+The exported Microsoft Sentinel incident report recorded:
+
+- Incident ID: 7
+- Incident name: Simulated Tor Sign-in Detection involving one user
+- Severity: High
+- Status: Active at the time of export
+- Impacted users: 1
+- IP evidence: `185.220.101.10`
+- Alerts recorded in exported report: 150
+
+### Incident Screenshot — 67 Alerts
+
+The screenshot below shows the earlier recorded state of Incident ID 7, displaying 67 alerts.
+
+![Microsoft Sentinel incident overview showing 67 alerts](evidence/screenshots/incident.png)
+
+*Evidence: `evidence/screenshots/incident.png`*
+
+### Exported Incident Report — 150 Alerts
+
+The exported incident report provides a more detailed record of the incident, including the affected account, suspicious IP address and alert information.
+
+[Open the exported Microsoft Sentinel incident report (PDF)](evidence/reports/incident-report.pdf)
+
+*Evidence: `evidence/reports/incident-report.pdf`*
+
+### Understanding the 67-versus-150 Alert Difference
+
+The earlier screenshot recorded 67 alerts, while the exported PDF recorded 150 alerts.
+
+Both records relate to Incident ID 7 and the same simulated Tor sign-in event. The difference is documented as an unresolved historical discrepancy. Repeated scheduled executions of the static query could have generated repeated alerts, but the original rule execution history is no longer available to establish the precise cause.
+
+## Limitations and Lessons Learned
+
+1. The detection test used synthetic telemetry rather than actual authentication events.
+2. The original query used one hardcoded Tor exit-node IP rather than dynamically retrieving threat intelligence indicators.
+3. The absence of a `TimeGenerated` filter may have allowed the static event to be returned on repeated scheduled executions.
+4. The exported incident remained Active; completed incident closure was not demonstrated by the available evidence.
+5. The original incident report did not record MITRE ATT&CK tactics.
+6. The historical difference between 67 and 150 alerts cannot be conclusively resolved without the original alert and rule execution history.
+
+## Future Improvements
+
+- Introduce event-time filtering and unique event identifiers.
+- Test duplicate-alert prevention and alert suppression.
+- Evaluate dynamic threat-intelligence indicator matching.
+- Validate entity mapping and incident grouping.
+- Perform a fresh controlled detection test and document its results.
+- Review alert fidelity and false-positive handling.
+
+## Evidence Directory
+
+| Evidence | Repository location |
+|---|---|
+| Incident screenshot | `evidence/screenshots/incident.png` |
+| Analytics rule demonstration | `evidence/recordings/sentinel-rule.mp4` |
+| Exported incident report | `evidence/reports/incident-report.pdf` |
+
+## Repository
+
+[GitHub – Microsoft Sentinel Tor Detection Lab](https://github.com/my-mufu/microsoft-sentinel-tor-lab)
+
+*This is an independently conducted lab project and is not a representation of production SOC employment or a live enterprise security deployment.*
