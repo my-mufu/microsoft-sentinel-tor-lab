@@ -99,9 +99,8 @@ The screenshot below shows the earlier recorded state of Incident ID 7, displayi
 
 The exported incident report provides a more detailed record of the incident, including the affected account, suspicious IP address and alert information.
 
-[Open the exported Microsoft Sentinel incident report (PDF)](evidence/reports/incident-report.pdf)
+[Open the exported Microsoft Sentinel incident report (PDF)](assets/incident-report.pdf)
 
-*Evidence: `evidence/reports/incident-report.pdf`*
 
 ### Understanding the 67-versus-150 Alert Difference
 
